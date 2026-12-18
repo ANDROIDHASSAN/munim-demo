@@ -39,10 +39,10 @@ const has = (t, re) => re.test(t);
 const RE = {
   sales: /today'?s? sales|sales today|how much .*(sold|sell|sale)|kitna bika|कितना बिका|aaj ki bikri|आज की बिक्री|^sales$/,
   owes: /who owes|credit list|kis ?ka udh?aa?r|udh?aa?r list|किसका उधार|उधार किसका|kaun.*(baaki|baki)/,
-  yes: /^(yes|yeah|haan|haa|han|ha|ok|okay|sahi|correct|हाँ|हां|हा|ठीक|सही)( (hai|है|ji|जी))?$/,
+  yes: /^(yes|yeah|haan|haa|han|ha|ok|okay|sahi|correct|bilkul|हाँ|हां|हा|ठीक|सही|बिल्कुल)(\s+(ji|जी|sahi|सही|hai|है|correct|theek|ठीक|bilkul))*$/,
   no: /^(no|nahi|nahin|nope|नहीं|ना)$/,
   repay: /\b(paid|returned|diye|diya|de diye|de diya|jama)\b|दिए|दिया|जमा|लौटा/,
-  credit: /credit|udh?aa?r|baa?ki|उधार|बाकी/,
+  credit: /credit|udh?aa?r|baa?ki|khate|khata|उधार|बाकी|खाते|खाता/,
   cash: /\bcash\b|nakad|naqad|कैश|नकद|नगद/,
 };
 
@@ -58,7 +58,7 @@ function nameBefore(tokens) {
   const out = [];
   for (const w of tokens) {
     if (/^\d+$/.test(w) || NUM_WORDS[w] !== undefined || w.startsWith('§')) break;
-    if (RE.credit.test(w) || RE.repay.test(w) || ['on', 'ne', 'ने', 'ka', 'का', 'ke', 'के', 'has', 'have'].includes(w)) continue;
+    if (RE.credit.test(w) || RE.repay.test(w) || ['on', 'ne', 'ने', 'ka', 'का', 'ke', 'के', 'has', 'have', 'mein', 'me', 'में', 'likh', 'लिख', 'do', 'दो', 'diya', 'add'].includes(w)) continue;
     out.push(w);
   }
   const ji = out.length > 1 && (out[out.length - 1] === 'ji' || out[out.length - 1] === 'जी');

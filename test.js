@@ -18,6 +18,10 @@ assert.strictEqual(M.parse("Today's sales?").intent, 'sales');
 assert.strictEqual(M.parse('aaj kitna bika').intent, 'sales');
 assert.strictEqual(M.parse('आज कितना बिका').intent, 'sales');
 assert.strictEqual(M.parse('haan').intent, 'yes');
+assert.strictEqual(M.parse('Haan, sahi hai').intent, 'yes');
+p = M.parse('Sharma ji ke khate mein 340 likh do');
+assert.deepStrictEqual([p.intent, p.name, p.amount], ['credit', 'Sharma ji', 340]);
+assert.strictEqual(M.parse('Do Maggi aur ek Parle-G').total, 40);
 assert.strictEqual(M.parse('50 cash').total, 50);
 assert.strictEqual(M.parse('hello there').intent, 'unknown');
 
