@@ -3,454 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Munim · every shop's AI munim (demo)</title>
-<style>
-  :root { --navy:#0B1F4D; --blue:#00A3E0; --sky:#E8F7FD; --ink:#1B2333; --mute:#5B6475; --line:#DCE3EC; --green:#12A150; --amber:#F2A900; --red:#E5484D; --bg:#F3F6FA; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
-  button { font:inherit; cursor:pointer; border:0; border-radius:10px; }
-  header { background:linear-gradient(120deg,#0B1F4D,#123A8C 65%,#00A3E0); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-  header h1 { font-size:26px; font-weight:800; letter-spacing:-.4px; }
-  header h1 span { color:#7FD8FF; }
-  header .sub { opacity:.8; font-size:13px; }
-  .ctrl { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .ctrl select, .ctrl button { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3); padding:7px 11px; border-radius:9px; font-size:13px; }
-  .ctrl select option { color:#000; }
-  .day { background:#fff; color:var(--navy); font-weight:800; padding:6px 12px; border-radius:20px; }
-  main { display:grid; grid-template-columns:340px 1fr 320px; gap:16px; padding:16px; max-width:1400px; margin:0 auto; }
-  @media (max-width:1100px){ main { grid-template-columns:1fr; } }
-  h2 { font-size:15px; color:var(--navy); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
-  h2 small { font-weight:500; color:var(--mute); font-size:12px; }
-  .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; }
-
-  /* soundbox */
-  .box { background:var(--navy); border-radius:26px; padding:16px; color:#fff; box-shadow:0 10px 30px rgba(11,31,77,.25); }
-  .screen { background:#7FD8FF; color:var(--navy); border-radius:12px; padding:10px 14px; text-align:center; font-weight:800; font-size:30px; min-height:58px; }
-  .screen small { display:block; font-size:12px; font-weight:600; opacity:.75; }
-  .chat { background:#0E2A63; border-radius:14px; margin-top:12px; height:300px; overflow:auto; padding:10px; display:flex; flex-direction:column; gap:7px; }
-  .b { max-width:88%; padding:7px 10px; border-radius:12px; line-height:1.35; font-size:13px; }
-  .b.m { align-self:flex-end; background:var(--blue); border-bottom-right-radius:3px; }
-  .b.s { align-self:flex-start; background:#fff; color:var(--navy); border-bottom-left-radius:3px; }
-  .b.ev { align-self:center; background:#E4F6EC; color:var(--green); font-weight:700; font-size:12px; border-radius:20px; }
-  .confirm { display:flex; gap:8px; margin-top:10px; }
-  .confirm button { flex:1; padding:9px; font-weight:800; }
-  .yes { background:var(--green); color:#fff; } .no { background:#fff; color:var(--red); }
-  .mic { margin:14px auto 4px; width:84px; height:84px; border-radius:50%; background:var(--blue); color:#fff; font-size:34px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 6px rgba(0,163,224,.25); }
-  .mic.on { background:var(--red); box-shadow:0 0 0 10px rgba(229,72,77,.3); animation:pulse 1s infinite; }
-  @keyframes pulse { 50% { box-shadow:0 0 0 16px rgba(229,72,77,.12); } }
-  .hint { text-align:center; font-size:12px; opacity:.8; }
-  .type { display:flex; gap:6px; margin-top:10px; }
-  .type input { flex:1; border-radius:10px; border:0; padding:9px 10px; font:inherit; }
-  .type button { background:var(--blue); color:#fff; padding:0 14px; font-weight:700; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-  .chip { background:var(--sky); color:var(--navy); border:1px solid #BFE8F8; padding:5px 9px; border-radius:20px; font-size:12px; }
-
-  /* book */
-  .sum { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
-  .s { border-radius:12px; padding:10px 12px; background:#F6F8FB; }
-  .s b { display:block; font-size:22px; color:var(--navy); }
-  .s span { font-size:12px; color:var(--mute); }
-  .s.upi { border-left:4px solid var(--blue); } .s.cash { border-left:4px solid var(--green); } .s.cr { border-left:4px solid var(--amber); } .s.tot { border-left:4px solid var(--navy); }
-  .bar { display:flex; height:10px; border-radius:6px; overflow:hidden; background:#EEF1F5; margin:-4px 0 14px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { text-align:left; font-size:11px; text-transform:uppercase; color:var(--mute); padding:6px 8px; }
-  td { padding:8px; border-top:1px solid var(--line); vertical-align:top; }
-  .pill { display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:20px; color:#fff; }
-  .p-upi { background:var(--blue); } .p-cash { background:var(--green); } .p-credit { background:var(--amber); } .p-repay { background:#7C5CFF; }
-  .ok { color:var(--green); font-weight:700; } .warn { color:var(--mute); }
-  .amt { font-weight:800; text-align:right; white-space:nowrap; }
-  .pend { background:#FFF8E6; border:1px dashed var(--amber); border-radius:10px; padding:8px 10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .small { font-size:12px; padding:5px 9px; background:var(--sky); color:var(--navy); border:1px solid #BFE8F8; }
-  .empty { color:var(--mute); font-size:13px; padding:10px 0; }
-  .section { margin-top:18px; }
-
-  /* customer phone */
-  .phone { background:#111; border-radius:30px; padding:12px; }
-  .ps { background:#fff; border-radius:22px; min-height:560px; padding:14px; display:flex; flex-direction:column; gap:12px; }
-  .ps h3 { font-size:13px; color:var(--mute); text-transform:uppercase; letter-spacing:.4px; }
-  .qr { background:var(--sky); border-radius:14px; padding:12px; text-align:center; }
-  .qr .code { width:96px; height:96px; margin:6px auto; background:repeating-conic-gradient(var(--navy) 0 25%, #fff 0 50%) 0 0/16px 16px; border:8px solid #fff; outline:2px solid var(--navy); }
-  .qr input { width:100px; text-align:center; font-size:20px; font-weight:800; border:1px solid var(--line); border-radius:10px; padding:6px; }
-  .pay { background:var(--blue); color:#fff; font-weight:800; padding:11px; width:100%; margin-top:8px; }
-  .payer { margin-top:6px; font-size:12px; color:var(--mute); }
-  .payer select { font:inherit; padding:4px; border-radius:8px; }
-  .sms { background:#F1F3F6; border-radius:14px; padding:10px 12px; font-size:13px; }
-  .sms .from { font-size:11px; color:var(--mute); font-weight:700; margin-bottom:3px; }
-  .sms button { margin-top:6px; background:var(--blue); color:#fff; padding:6px 10px; font-size:12px; font-weight:700; }
-  .call { background:linear-gradient(160deg,#0B1F4D,#123A8C); color:#fff; border-radius:18px; padding:14px; }
-  .call .who { font-weight:800; font-size:15px; } .call .lbl { font-size:12px; opacity:.75; }
-  .call .line { background:rgba(255,255,255,.12); border-radius:12px; padding:9px 11px; margin-top:10px; font-size:13px; line-height:1.4; }
-  .call .line.c { background:#FFF1C9; color:#5A3E00; }
-  .call .opts { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
-  .call .opts button { background:#fff; color:var(--navy); padding:8px; font-weight:700; font-size:13px; }
-  .note { font-size:11.5px; color:var(--mute); margin-top:10px; line-height:1.4; }
-  footer { text-align:center; color:var(--mute); font-size:12px; padding:6px 0 18px; }
-</style>
+<title>Munim · every shop's AI munim</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <div><h1>Mun<span>im</span></h1><div class="sub">every shop's AI munim · Gupta Kirana (demo shop)</div></div>
+  <div class="logo"><b>Mun<span>im</span></b><small>every shop's AI munim · for Paytm Soundbox</small></div>
+  <div id="aiBadge" class="badge off">checking AI…</div>
   <div class="ctrl">
+    <button id="guided" class="primary">▶ Guided demo</button>
     <span class="day" id="day">Day 0</span>
     <button id="next">Next day ›</button>
     <button id="week">+7 days »</button>
-    <select id="micLang" title="Language you speak">
-      <option value="en-IN">I speak: English</option>
-      <option value="hi-IN">I speak: हिंदी</option>
-    </select>
-    <select id="replyLang" title="Language Munim answers in">
-      <option value="en">Munim answers: English</option>
-      <option value="hi">Munim answers: हिंदी</option>
-    </select>
-    <button id="mute">🔊 Voice on</button>
+    <button id="mute">🔊</button>
     <button id="reset">Reset</button>
   </div>
 </header>
 
 <main>
-  <!-- SHOPKEEPER: the soundbox -->
-  <section>
-    <h2>Shopkeeper's Soundbox <small>press the mic and talk</small></h2>
-    <div class="box">
-      <div class="screen" id="screen">₹0<small>Ready</small></div>
-      <div class="chat" id="chat"></div>
-      <div id="confirm"></div>
-      <button class="mic" id="mic" title="Talk">🎤</button>
-      <div class="hint" id="micHint">Tap, speak, and wait a second</div>
-      <div class="type"><input id="text" placeholder="or type: two maggi one parle g"><button id="send">Say</button></div>
-    </div>
-    <div class="chips" id="chips"></div>
-  </section>
+  <section class="left">
+    <div class="stage" id="stage">
+      <svg class="scene" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6E6"/><stop offset="1" stop-color="#FCE7C3"/></linearGradient>
+          <linearGradient id="ctr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A2B"/><stop offset="1" stop-color="#5E3B1A"/></linearGradient>
+          <linearGradient id="ctrTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C08A52"/><stop offset="1" stop-color="#A06E3C"/></linearGradient>
+        </defs>
+        <rect width="900" height="470" fill="url(#wall)"/>
+        <rect x="290" y="14" width="320" height="46" rx="10" fill="#0B1F4D"/>
+        <text x="450" y="45" text-anchor="middle" font-size="24" font-weight="800" fill="#FFD166" font-family="Helvetica">GUPTA KIRANA</text>
+        <g><rect x="40" y="80" width="820" height="10" fill="#B07A44"/><rect x="40" y="160" width="820" height="10" fill="#B07A44"/><rect x="40" y="240" width="820" height="10" fill="#B07A44"/></g>
+        <g id="goods"></g>
+        <!-- shopkeeper -->
+        <g id="keeper" transform="translate(300 170)">
+          <g class="body">
+            <path d="M-70 230 q0 -110 70 -110 q70 0 70 110z" fill="#E8663D"/>
+            <path d="M-34 124 q34 34 68 0 l-10 106 h-48z" fill="#F2A900"/>
+            <path class="arm" d="M40 135 q30 20 38 60" stroke="#C98B5E" stroke-width="16" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="head">
+            <circle cx="0" cy="62" r="44" fill="#C98B5E"/>
+            <path d="M-46 58 q4 -52 46 -52 q44 0 46 52 q-12 -26 -46 -26 q-34 0 -46 26z" fill="#2B1B12"/>
+            <circle cx="0" cy="6" r="17" fill="#2B1B12"/>
+            <circle cx="0" cy="44" r="4" fill="#E5484D"/>
+            <g class="eyes"><circle cx="-15" cy="62" r="4" fill="#2B1B12"/><circle cx="15" cy="62" r="4" fill="#2B1B12"/></g>
+            <ellipse class="mouth" cx="0" cy="84" rx="10" ry="3" fill="#7A2E1E"/>
+            <circle cx="-44" cy="70" r="5" fill="#FFD166"/><circle cx="44" cy="70" r="5" fill="#FFD166"/>
+          </g>
+        </g>
+        <!-- customer -->
+        <g id="cust" transform="translate(1100 190)">
+          <g class="walker">
+            <g class="legs"><rect class="lg1" x="-22" y="190" width="16" height="70" rx="6" fill="#2D3748"/><rect class="lg2" x="6" y="190" width="16" height="70" rx="6" fill="#2D3748"/></g>
+            <path d="M-56 200 q0 -96 56 -96 q56 0 56 96z" fill="#3B6FD4"/>
+            <g class="head">
+              <circle cx="0" cy="58" r="38" fill="#B8794B"/>
+              <path d="M-40 52 q4 -42 40 -42 q38 0 40 42 q-14 -18 -40 -18 q-26 0 -40 18z" fill="#1E140D"/>
+              <circle cx="-13" cy="58" r="3.5" fill="#1E140D"/><circle cx="13" cy="58" r="3.5" fill="#1E140D"/>
+              <path d="M-14 72 q14 7 28 0" stroke="#1E140D" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <ellipse class="mouth" cx="0" cy="82" rx="7" ry="2.5" fill="#5A1E12"/>
+            </g>
+            <g class="phone"><rect x="-74" y="120" width="30" height="52" rx="6" fill="#111"/><rect x="-70" y="126" width="22" height="38" rx="3" fill="#00A3E0"/><text class="phamt" x="-59" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Helvetica"></text></g>
+          </g>
+        </g>
+        <!-- counter -->
+        <path d="M60 330 L840 330 L880 360 L20 360 Z" fill="url(#ctrTop)"/>
+        <rect x="20" y="360" width="860" height="110" fill="url(#ctr)"/>
+        <g opacity=".25" stroke="#2E1A08" stroke-width="2"><line x1="20" y1="395" x2="880" y2="395"/><line x1="20" y1="430" x2="880" y2="430"/></g>
+        <!-- QR standee -->
+        <g transform="translate(560 252)">
+          <rect x="0" y="0" width="70" height="86" rx="8" fill="#fff" stroke="#0B1F4D" stroke-width="3"/>
+          <rect x="10" y="10" width="50" height="50" fill="#0B1F4D"/>
+          <g fill="#fff"><rect x="15" y="15" width="12" height="12"/><rect x="43" y="15" width="12" height="12"/><rect x="15" y="43" width="12" height="12"/><rect x="33" y="33" width="8" height="8"/><rect x="45" y="45" width="8" height="8"/></g>
+          <text x="35" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#00A3E0" font-family="Helvetica">Paytm</text>
+        </g>
+      </svg>
 
-  <!-- THE BOOK -->
-  <section class="panel">
-    <h2>Today's book <small>UPI comes in by itself · cash and credit are spoken</small></h2>
-    <div class="sum" id="sum"></div>
-    <div class="bar" id="bar"></div>
-    <div id="pending"></div>
-    <table>
-      <thead><tr><th>When</th><th>Type</th><th>What was sold / who</th><th style="text-align:right">Amount</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <div class="section">
-      <h2>Credit (udhaar) <small>SMS on day 7 · AI call on day 15 · max 2 calls</small></h2>
-      <table>
-        <thead><tr><th>Customer</th><th>Owes</th><th>Since</th><th>Reminders</th></tr></thead>
-        <tbody id="credit"></tbody>
-      </table>
-    </div>
-  </section>
+      <!-- 3D soundbox on the counter -->
+      <div class="sbwrap"><div class="sb" id="sb">
+        <div class="f">
+          <div class="scr" id="screen"><b>₹0</b><small>Ready</small></div>
+          <div class="grill"></div>
+          <div class="brand">Paytm · Munim</div>
+        </div>
+        <div class="r"></div><div class="t"></div>
+        <div class="rings"><i></i><i></i><i></i></div>
+      </div></div>
 
-  <!-- CUSTOMER'S PHONE -->
-  <section>
-    <h2>Customer's phone <small>simulated Paytm</small></h2>
-    <div class="phone"><div class="ps">
-      <div id="callBox"></div>
-      <div class="qr">
-        <h3>Scan shop QR</h3>
-        <div class="code"></div>
-        <div>Pay Gupta Kirana ₹ <input id="payAmt" type="number" min="1" value="40"></div>
-        <div class="payer">Paying as <select id="payer"><option value="">Walk-in customer</option></select></div>
-        <button class="pay" id="pay">Pay with UPI</button>
+      <div class="bubble keeper" id="bKeeper"></div>
+      <div class="bubble box" id="bBox"></div>
+      <div class="bubble cust" id="bCust"></div>
+      <div class="caption" id="caption"></div>
+      <div class="burst" id="burst">✓ UPI received</div>
+    </div>
+
+    <div class="talk">
+      <button class="mic" id="mic" title="Hold to talk">🎤</button>
+      <div class="talkr">
+        <div class="hint" id="hint">Hold the mic and talk like the shopkeeper. Any language.</div>
+        <div class="type"><input id="text" placeholder='or type: "do Maggi aur ek Parle-G"'><button id="send">Say</button></div>
+        <div class="chips" id="chips"></div>
       </div>
-      <h3>Messages</h3>
-      <div id="inbox"><div class="empty">No messages yet.</div></div>
-    </div></div>
-    <p class="note">Payments, SMS and the phone call are simulated in this demo. The voice input, voice replies, item matching, the book and the reminder schedule are working code.</p>
+      <div class="payc">
+        <div class="lbl">Customer pays on the Paytm QR</div>
+        <div class="row">₹ <input id="payAmt" type="number" min="1" value="40"><select id="payer"><option value="">Walk-in</option></select></div>
+        <button id="pay" class="primary">Pay with UPI</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h2>What Paytm sees today <small>UPI by itself · cash and credit spoken</small></h2>
+      <div class="sum" id="sum"></div>
+      <div class="bar" id="bar"></div>
+      <div id="pending"></div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="card">
+      <h2>Credit (udhaar) <small>SMS day 7 · AI call day 15</small></h2>
+      <div id="credit"></div>
+    </div>
+    <div class="card">
+      <h2>Customer's phone <small>messages from Munim</small></h2>
+      <div id="inbox"></div>
+    </div>
+    <div class="card trace">
+      <h2>AI trace <small>what the model decided</small></h2>
+      <div id="trace"></div>
+    </div>
   </section>
 </main>
-<footer>Team Tatyavinchu · Paytm Build for India AI Hackathon, Bengaluru · Prototype, not a Paytm product</footer>
 
+<!-- AI call -->
+<div class="callov" id="callov">
+  <div class="callscene">
+    <svg class="sharma" id="sharma" viewBox="0 0 200 260">
+      <path d="M30 260 q0 -110 70 -110 q70 0 70 110z" fill="#3B6FD4"/>
+      <circle cx="100" cy="100" r="48" fill="#B8794B"/>
+      <path d="M50 92 q5 -54 50 -54 q48 0 50 54 q-16 -22 -50 -22 q-34 0 -50 22z" fill="#1E140D"/>
+      <circle cx="82" cy="100" r="4.5" fill="#1E140D"/><circle cx="118" cy="100" r="4.5" fill="#1E140D"/>
+      <path d="M80 118 q20 9 40 0" stroke="#1E140D" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <ellipse class="mouth" cx="100" cy="132" rx="9" ry="3" fill="#5A1E12"/>
+      <rect x="140" y="80" width="26" height="46" rx="5" fill="#111" transform="rotate(12 153 103)"/>
+    </svg>
+    <div class="who2" id="sharmaName">Sharma ji</div>
+    <div class="phone3d"><div class="ph">
+      <div class="ctop"><div class="orb" id="orb"></div><div><b>Munim · AI assistant</b><small id="callFor">calling for Gupta Kirana</small></div><div class="timer" id="ctimer">00:00</div></div>
+      <div class="ctx" id="ctx"></div>
+      <div class="cact">
+        <button class="mic small" id="cmic">🎤</button>
+        <div class="cl"><div class="hint" id="chint">Hold to talk as the customer</div>
+          <div class="type"><input id="ctext" placeholder="or type the customer's reply"><button id="csend">Say</button></div></div>
+      </div>
+      <button class="end" id="cend">End call</button>
+    </div></div>
+  </div>
+</div>
+
+<footer>Team Tatyavinchu · Paytm Build for India AI Hackathon, Bengaluru · Prototype, not a Paytm product · UPI, SMS and the phone line are simulated; voice, AI and the book are real.</footer>
 <script src="munim.js"></script>
-<script>
-const M = window.Munim;
-const SHOP = 'Gupta Kirana';
-const KEY = 'munim-demo-v1';
-const T = {
-  en: {
-    ready: 'Ready',
-    waiting: a => `₹${a}. Waiting for payment.`,
-    cashSale: (a, it) => it ? `₹${a} cash. Saved: ${it}.` : `₹${a} cash saved.`,
-    received: a => `Received ₹${a} on Paytm.`,
-    matched: it => `Matched: ${it}.`,
-    unmatched: () => `Saved. No items were spoken for this one.`,
-    confirmCredit: (n, a) => `${n}, ₹${a} on credit. Correct?`,
-    creditSaved: (n, o) => `Saved. ${n} owes ₹${o}.`,
-    cancelled: 'Cancelled. Nothing saved.',
-    repaid: (n, a, o) => o ? `${n} paid ₹${a}. ₹${o} still due.` : `${n}'s credit cleared.`,
-    noCustomer: n => `${n} has no credit in the book.`,
-    sales: s => `₹${s.total} today: ₹${s.upi} Paytm, ₹${s.cash} cash, ₹${s.credit} credit.` + (s.top ? ` Top seller: ${s.top[0]}, ${s.top[1]}.` : ''),
-    owes: l => l.length ? 'Credit due: ' + l.map(c => `${c.name} ₹${c.owed}`).join(', ') + '.' : 'Nobody owes you money.',
-    unknown: "Sorry, I didn't get that. Try: two Maggi, one Parle-G.",
-    sms: c => `Namaste ${c.name}, ₹${c.owed} is pending at ${SHOP}. Pay on Paytm:`,
-    smsSent: n => `Day 7: SMS with a Paytm link sent to ${n}.`,
-    call1: (c, d) => `Namaste ${c.name}. I'm Munim, calling for ${SHOP}. ₹${c.owed} has been pending for ${d} days. Shall I send you a Paytm link?`,
-    callLink: 'Sent. Thank you, have a good day!',
-    callPromise: 'Noted, Friday. I will tell the shop. Thank you!',
-    callStop: "Sorry to disturb you. We won't call again.",
-    callDone: (n, r) => `AI call to ${n}: ${r}`,
-    optLink: 'Yes, send the link', optPromise: "I'll pay on Friday", optStop: "Don't call me",
-  },
-  hi: {
-    ready: 'तैयार',
-    waiting: a => `₹${a}। पेमेंट का इंतज़ार है।`,
-    cashSale: (a, it) => `₹${a} कैश। लिख लिया${it ? ': ' + it : ''}।`,
-    received: a => `Paytm पर ₹${a} प्राप्त हुए।`,
-    matched: it => `मिला दिया: ${it}।`,
-    unmatched: () => `लिख लिया। इसके साथ कोई सामान नहीं बोला गया।`,
-    confirmCredit: (n, a) => `${n}, ₹${a} उधार। सही है?`,
-    creditSaved: (n, o) => `लिख लिया। ${n} पर ₹${o} बाकी।`,
-    cancelled: 'रद्द। कुछ नहीं लिखा।',
-    repaid: (n, a, o) => o ? `${n} ने ₹${a} दिए। ₹${o} अभी बाकी।` : `${n} का उधार चुकता।`,
-    noCustomer: n => `${n} का कोई उधार नहीं है।`,
-    sales: s => `आज ₹${s.total}: ₹${s.upi} Paytm, ₹${s.cash} कैश, ₹${s.credit} उधार।` + (s.top ? ` सबसे ज़्यादा: ${s.top[0]}, ${s.top[1]}।` : ''),
-    owes: l => l.length ? 'उधार बाकी: ' + l.map(c => `${c.name} ₹${c.owed}`).join(', ') + '।' : 'किसी पर उधार नहीं।',
-    unknown: 'समझ नहीं आया। ऐसे बोलिए: दो मैगी, एक पारले जी।',
-    sms: c => `नमस्ते ${c.name}, ${SHOP} में ₹${c.owed} बाकी हैं। Paytm से भरें:`,
-    smsSent: n => `दिन 7: ${n} को Paytm लिंक वाला SMS भेजा।`,
-    call1: (c, d) => `नमस्ते ${c.name}। मैं मुनीम, ${SHOP} की तरफ़ से बोल रहा हूँ। आपके ₹${c.owed} पिछले ${d} दिन से बाकी हैं। क्या मैं Paytm लिंक भेज दूँ?`,
-    callLink: 'भेज दिया। धन्यवाद!',
-    callPromise: 'ठीक है, शुक्रवार। दुकान को बता दूँगा। धन्यवाद!',
-    callStop: 'माफ़ कीजिए। आगे से कॉल नहीं करेंगे।',
-    callDone: (n, r) => `${n} को AI कॉल: ${r}`,
-    optLink: 'हाँ, लिंक भेजो', optPromise: 'शुक्रवार को दूँगा', optStop: 'कॉल मत करो',
-  },
-};
-
-let S = load();
-function fresh() { return { book: M.newBook(), chat: [], inbox: [], call: null, confirm: null, screen: null }; }
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { return fresh(); } }
-function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-const $ = id => document.getElementById(id);
-const L = () => T[$('replyLang').value];
-let voiceOn = true;
-
-// ---- voice out ----
-function speak(text) {
-  if (!voiceOn || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text.replace(/₹/g, $('replyLang').value === 'hi' ? '₹ ' : 'rupees '));
-  const lang = $('replyLang').value === 'hi' ? 'hi-IN' : 'en-IN';
-  u.lang = lang;
-  const v = speechSynthesis.getVoices().find(v => v.lang === lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith(lang.slice(0, 2)));
-  if (v) u.voice = v;
-  u.rate = 1;
-  speechSynthesis.speak(u);
-}
-function say(text, screen) {
-  S.chat.push({ who: 's', text });
-  if (screen) S.screen = screen;
-  speak(text);
-}
-function logEvent(text) { S.chat.push({ who: 'ev', text }); }
-
-// ---- what the shopkeeper says ----
-function handle(text) {
-  text = text.trim();
-  if (!text) return;
-  S.chat.push({ who: 'm', text: `"${text}"` });
-  const p = M.parse(text);
-  const b = S.book, now = Date.now(), l = L();
-
-  if (S.confirm && (p.intent === 'yes' || p.intent === 'no')) return answerConfirm(p.intent === 'yes');
-  switch (p.intent) {
-    case 'sale': {
-      const it = M.itemsText(p.items);
-      if (p.cash) {
-        M.addEntry(b, { type: 'cash', amount: p.total, items: p.items, ts: now });
-        say(l.cashSale(p.total, it), { big: `₹${p.total}`, small: 'Cash saved' });
-      } else {
-        b.pending.push({ total: p.total, items: p.items, ts: now });
-        $('payAmt').value = p.total; $('payer').value = '';
-        say(l.waiting(p.total), { big: `₹${p.total}`, small: it });
-      }
-      break;
-    }
-    case 'credit':
-      S.confirm = { name: p.name, amount: p.amount };
-      say(l.confirmCredit(p.name, p.amount), { big: `₹${p.amount}`, small: `${p.name} · credit?` });
-      break;
-    case 'repay': {
-      const r = M.repay(b, p.name, p.amount, 'cash', now);
-      if (r.kind === 'unknown-customer') say(l.noCustomer(p.name));
-      else say(l.repaid(p.name, r.entry.amount, r.customer.owed), { big: `₹${r.entry.amount}`, small: `${p.name} paid` });
-      break;
-    }
-    case 'sales': {
-      const s = M.todaySummary(b);
-      say(l.sales(s), { big: `₹${s.total}`, small: 'Today' });
-      break;
-    }
-    case 'owes':
-      say(l.owes(Object.values(b.customers).filter(c => c.owed > 0)));
-      break;
-    default:
-      say(l.unknown);
-  }
-  render();
-}
-
-function answerConfirm(yes) {
-  const c = S.confirm, l = L();
-  S.confirm = null;
-  if (!yes) { say(l.cancelled); return render(); }
-  const cust = M.addCredit(S.book, c.name, c.amount, Date.now());
-  say(l.creditSaved(c.name, cust.owed), { big: `₹${cust.owed}`, small: `${c.name} owes` });
-  render();
-}
-
-// ---- a UPI payment from the customer's phone ----
-function upi(amount, payer) {
-  const l = L();
-  const r = M.receiveUpi(S.book, amount, Date.now(), payer || null);
-  if (r.kind === 'matched') {
-    logEvent(`✓ UPI ₹${amount} received`);
-    say(`${l.received(amount)} ${l.matched(M.itemsText(r.entry.items))}`, { big: `₹${amount}`, small: M.itemsText(r.entry.items) });
-  } else if (r.kind === 'cleared' || r.kind === 'part') {
-    logEvent(`✓ UPI ₹${r.entry.amount} from ${payer}`);
-    say(`${l.received(r.entry.amount)} ${l.repaid(payer, r.entry.amount, r.customer.owed)}`, { big: `₹${r.entry.amount}`, small: r.kind === 'cleared' ? 'Credit cleared' : `${payer} paid` });
-    S.inbox = S.inbox.filter(m => !(m.payFor === payer && r.kind === 'cleared'));
-  } else {
-    logEvent(`✓ UPI ₹${amount} received`);
-    say(`${l.received(amount)} ${l.unmatched()}`, { big: `₹${amount}`, small: 'Paytm' });
-  }
-  render();
-}
-
-// ---- time passes: reminders ----
-function nextDay() {
-  const due = M.advanceDay(S.book), l = L();
-  S.screen = { big: `Day ${S.book.day}`, small: 'New day' };
-  for (const a of due) {
-    const c = a.customer;
-    if (a.type === 'sms') {
-      S.inbox.unshift({ from: `${SHOP} via Paytm`, text: l.sms(c), payFor: c.name, amount: c.owed });
-      logEvent(l.smsSent(c.name));
-    } else if (a.type === 'call' && !S.call) {
-      S.call = { name: c.name, lines: [{ who: 'ai', text: l.call1(c, S.book.day - c.since) }], done: false };
-      speak(S.call.lines[0].text);
-    }
-  }
-  render();
-}
-
-function callReply(kind) {
-  const call = S.call, l = L(), c = S.book.customers[call.name];
-  const label = { link: l.optLink, promise: l.optPromise, stop: l.optStop }[kind];
-  call.lines.push({ who: 'c', text: `"${label}"` });
-  let reply;
-  if (kind === 'link') {
-    reply = l.callLink;
-    S.inbox.unshift({ from: `${SHOP} via Paytm`, text: l.sms(c), payFor: c.name, amount: c.owed });
-  } else if (kind === 'promise') { reply = l.callPromise; c.promise = 'Friday'; }
-  else { reply = l.callStop; c.optOut = true; }
-  call.lines.push({ who: 'ai', text: reply });
-  call.done = true;
-  speak(reply);
-  logEvent(l.callDone(call.name, label));
-  render();
-}
-
-// ---- render ----
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function render() {
-  const b = S.book, l = L();
-  $('day').textContent = `Day ${b.day}`;
-  const sc = S.screen || { big: '₹0', small: l.ready };
-  $('screen').innerHTML = `${esc(sc.big)}<small>${esc(sc.small || '')}</small>`;
-  $('chat').innerHTML = S.chat.slice(-40).map(m => `<div class="b ${m.who}">${esc(m.text)}</div>`).join('');
-  $('chat').scrollTop = 1e9;
-  $('confirm').innerHTML = S.confirm ? `<div class="confirm"><button class="yes" onclick="answerConfirm(true)">✓ Yes</button><button class="no" onclick="answerConfirm(false)">✗ No</button></div>` : '';
-
-  const s = M.todaySummary(b);
-  $('sum').innerHTML = `
-    <div class="s tot"><b>₹${s.total}</b><span>Total today</span></div>
-    <div class="s upi"><b>₹${s.upi}</b><span>Paytm UPI</span></div>
-    <div class="s cash"><b>₹${s.cash}</b><span>Cash (spoken)</span></div>
-    <div class="s cr"><b>₹${s.credit}</b><span>Credit given</span></div>`;
-  const pc = v => s.total ? (100 * v / s.total) + '%' : '0';
-  $('bar').innerHTML = `<div style="width:${pc(s.upi)};background:var(--blue)"></div><div style="width:${pc(s.cash)};background:var(--green)"></div><div style="width:${pc(s.credit)};background:var(--amber)"></div>`;
-
-  $('pending').innerHTML = b.pending.map((p, i) => `<div class="pend"><span>⏳ Waiting for UPI: <b>₹${p.total}</b> · ${esc(M.itemsText(p.items))}</span><button class="small" onclick="paidCash(${i})">Paid in cash</button></div>`).join('');
-
-  const rows = b.entries.filter(e => e.day === b.day).slice().reverse();
-  const what = e => e.type === 'upi' ? (e.matched ? `${esc(M.itemsText(e.items))} <span class="ok">✓ matched</span>` : `<span class="warn">items not spoken</span>`)
-    : e.type === 'cash' ? esc(M.itemsText(e.items) || 'cash sale')
-    : e.type === 'credit' ? `${esc(e.name)} took on credit`
-    : `${esc(e.name)} paid back (${e.via === 'upi' ? 'Paytm' : 'cash'})`;
-  const time = e => new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  $('rows').innerHTML = rows.length ? rows.map(e => `<tr><td>${time(e)}</td><td><span class="pill p-${e.type}">${e.type === 'repay' ? 'PAID BACK' : e.type.toUpperCase()}</span></td><td>${what(e)}</td><td class="amt">₹${e.amount}</td></tr>`).join('')
-    : `<tr><td colspan="4" class="empty">Nothing yet today. Try "two Maggi, one Parle-G" and then pay ₹40 from the customer's phone.</td></tr>`;
-
-  const cs = Object.values(b.customers);
-  $('credit').innerHTML = cs.length ? cs.map(c => {
-    const st = c.owed === 0 ? '<span class="ok">✓ cleared</span>'
-      : [c.sms ? 'SMS sent' : `SMS on day ${c.since + M.SMS_DAY}`, c.calls ? `${c.calls} AI call${c.calls > 1 ? 's' : ''}` : `call on day ${c.since + M.CALL_DAY}`, c.promise ? `promised ${c.promise}` : '', c.optOut ? 'opted out' : ''].filter(Boolean).join(' · ');
-    return `<tr><td><b>${esc(c.name)}</b></td><td class="amt" style="text-align:left">₹${c.owed}</td><td>Day ${c.since}</td><td>${st}</td></tr>`;
-  }).join('') : `<tr><td colspan="4" class="empty">No credit yet. Try "Sharma ji, 340 on credit".</td></tr>`;
-
-  const payer = $('payer'), cur = payer.value;
-  payer.innerHTML = '<option value="">Walk-in customer</option>' + cs.filter(c => c.owed > 0).map(c => `<option>${esc(c.name)}</option>`).join('');
-  payer.value = [...payer.options].some(o => o.value === cur) ? cur : '';
-
-  $('inbox').innerHTML = S.inbox.length ? S.inbox.map((m, i) => `<div class="sms"><div class="from">${esc(m.from)}</div>${esc(m.text)}<br><button onclick="payLink(${i})">Pay ₹${b.customers[m.payFor] ? b.customers[m.payFor].owed : m.amount} on Paytm</button></div>`).join('')
-    : '<div class="empty">No messages yet.</div>';
-
-  const call = S.call;
-  $('callBox').innerHTML = call ? `<div class="call"><div class="lbl">${call.done ? 'Call ended' : 'Incoming call · Paytm verified'}</div><div class="who">☎ Munim for ${SHOP}</div>
-      ${call.lines.map(x => `<div class="line ${x.who === 'c' ? 'c' : ''}">${esc(x.text)}</div>`).join('')}
-      <div class="opts">${call.done ? `<button onclick="S.call=null;render()">Close</button>` : `<button onclick="callReply('link')">${esc(l.optLink)}</button><button onclick="callReply('promise')">${esc(l.optPromise)}</button><button onclick="callReply('stop')">${esc(l.optStop)}</button>`}</div></div>` : '';
-
-  $('chips').innerHTML = (($('micLang').value === 'hi-IN')
-    ? ['दो मैगी एक पारले जी', 'दो मैगी एक पारले जी कैश', 'शर्मा जी 340 उधार', 'हाँ', 'आज कितना बिका', 'किसका उधार']
-    : ['Two Maggi, one Parle-G', 'Three chai, cash', 'Sharma ji, 340 on credit', 'Yes', "Today's sales?", 'Who owes?', 'Sharma ji ne 100 diye'])
-    .map(t => `<button class="chip" onclick="handle(this.textContent)">${esc(t)}</button>`).join('');
-  save();
-}
-
-function paidCash(i) {
-  const p = S.book.pending.splice(i, 1)[0];
-  M.addEntry(S.book, { type: 'cash', amount: p.total, items: p.items, ts: Date.now() });
-  say(L().cashSale(p.total, M.itemsText(p.items)), { big: `₹${p.total}`, small: 'Cash saved' });
-  render();
-}
-function payLink(i) {
-  const m = S.inbox[i], c = S.book.customers[m.payFor];
-  if (!c || c.owed <= 0) { S.inbox.splice(i, 1); return render(); }
-  upi(c.owed, c.name);
-}
-
-// ---- voice in ----
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-$('mic').onclick = () => {
-  if (!SR) { $('micHint').textContent = 'Voice input needs Chrome. Type below instead.'; return; }
-  if (rec) { rec.stop(); return; }
-  rec = new SR();
-  rec.lang = $('micLang').value;
-  rec.interimResults = true;
-  rec.onresult = e => {
-    const r = e.results[e.results.length - 1];
-    $('micHint').textContent = r[0].transcript;
-    if (r.isFinal) handle(r[0].transcript);
-  };
-  rec.onerror = e => { $('micHint').textContent = 'Mic error: ' + e.error; };
-  rec.onend = () => { rec = null; $('mic').classList.remove('on'); };
-  speechSynthesis && speechSynthesis.cancel();
-  rec.start();
-  $('mic').classList.add('on');
-  $('micHint').textContent = 'Listening…';
-};
-$('send').onclick = () => { handle($('text').value); $('text').value = ''; };
-$('text').onkeydown = e => { if (e.key === 'Enter') $('send').onclick(); };
-$('pay').onclick = () => { const a = Number($('payAmt').value); if (a > 0) upi(a, $('payer').value); };
-$('next').onclick = nextDay;
-$('week').onclick = () => { for (let i = 0; i < 7; i++) nextDay(); };
-$('reset').onclick = () => { if (confirm('Clear the demo book?')) { S = fresh(); render(); } };
-$('mute').onclick = () => { voiceOn = !voiceOn; $('mute').textContent = voiceOn ? '🔊 Voice on' : '🔇 Voice off'; if (!voiceOn) speechSynthesis.cancel(); };
-$('micLang').onchange = render;
-$('replyLang').onchange = render;
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
-render();
-</script>
+<script src="app.js"></script>
 </body>
 </html>

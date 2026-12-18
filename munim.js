@@ -193,6 +193,32 @@ function advanceDay(book) {
   return due;
 }
 
-const api = { CATALOG, parse, normalise, itemsText, newBook, addEntry, receiveUpi, addCredit, repay, todaySummary, advanceDay, MATCH_WINDOW_MS, SMS_DAY, CALL_DAY };
+// ---- helpers used by the AI tools (server.js) ----
+function priceOf(book, name) {
+  const key = name.toLowerCase();
+  if (book.prices && book.prices[key] !== undefined) return { name, price: book.prices[key] };
+  const t = normalise(name);
+  const m = t.match(/§(\d+)/);
+  if (m) {
+    const it = CATALOG[Number(m[1])];
+    const p = book.prices && book.prices[it.name.toLowerCase()];
+    return { name: it.name, price: p !== undefined ? p : it.price };
+  }
+  return null;
+}
+
+function findCustomer(book, name) {
+  const k = s => s.toLowerCase().replace(/\s+(ji|जी)$/, '').trim();
+  return Object.keys(book.customers).find(n => k(n) === k(name)) || null;
+}
+
+function itemSales(book, days) {
+  const from = book.day - (days || 1) + 1;
+  const counts = {};
+  book.entries.filter(e => e.day >= from).forEach(e => (e.items || []).forEach(x => { counts[x.name] = (counts[x.name] || 0) + x.qty; }));
+  return counts;
+}
+
+const api = { CATALOG, parse, priceOf, findCustomer, itemSales, normalise, itemsText, newBook, addEntry, receiveUpi, addCredit, repay, todaySummary, advanceDay, MATCH_WINDOW_MS, SMS_DAY, CALL_DAY };
 if (typeof module !== 'undefined') module.exports = api;
 else window.Munim = api;
