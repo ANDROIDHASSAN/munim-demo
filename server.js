@@ -89,7 +89,14 @@ const SHOP_TOOLS = [
   }, ['kind']),
 ];
 
+const pos = v => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e7;
+const posInt = v => Number.isInteger(v) && v > 0 && v < 1000;
+
 function shopTool(book, name, a, now) {
+  // the model's arguments are untrusted: quantities, prices and amounts must be sane
+  if ((a.items || []).some(x => !x || typeof x.name !== 'string' || !posInt(x.qty) || (x.unit_price !== undefined && !pos(x.unit_price)))) return { error: 'bad_item', hint: 'qty must be a whole number above 0, prices above 0' };
+  if (a.amount !== undefined && !pos(a.amount)) return { error: 'bad_amount' };
+  if (a.price !== undefined && !pos(a.price)) return { error: 'bad_price' };
   switch (name) {
     case 'record_sale': {
       const items = [];
