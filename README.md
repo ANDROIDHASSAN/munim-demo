@@ -1,51 +1,118 @@
+<div align="center">
+
 # Munim: every shop's AI munim
 
 **Speak the sale. Paytm matches the payment. Every payment now shows what was bought.**
 
-Team Tatyavinchu (Rujal, Hassan, Vaishnavi) · Paytm Build for India AI Hackathon, Bengaluru · Theme: Payments
+[▶ Watch the 72-second video](media/munim-demo-video.mp4) · [Try the live demo](https://androidhassan.github.io/munim-demo/) · [Run it with real AI](#run-it)
 
-Munim is a voice feature for the Paytm for Business app and the Paytm Soundbox. It is built for small-town shops that have no billing machine.
+<a href="media/munim-demo-video.mp4"><img src="media/poster.jpg" alt="Munim demo video: a shopkeeper says two Maggi, one Parle-G and the UPI payment becomes an itemised bill" width="760"></a>
 
-- **Speak the sale.** The shopkeeper says "two Maggi, one Parle-G". When the customer's UPI payment for that amount arrives, Munim saves it with those items. Paytm now knows what was sold, not just how much was paid.
-- **Cash and credit too.** The shopkeeper can also speak cash sales ("three chai, cash") and credit ("Sharma ji, 340 on credit"). Munim reads each amount back and waits for a "yes" before saving it.
-- **Ask out loud.** "Today's sales?" gets a spoken answer that splits the day into Paytm, cash and credit.
-- **Credit collects itself.** If credit is unpaid, the customer gets an SMS with a Paytm link on day 7. On day 15 an AI agent calls them, makes at most 2 calls, and stops if they say no.
+Team **Tatyavinchu** (Rujal, Hassan, Vaishnavi) · Paytm Build for India AI Hackathon, Bengaluru · Theme: **Payments**
 
-## Run it
+</div>
 
-**Live AI mode** (Sarvam speech + OpenAI tool-calling):
+---
 
-```bash
-cp .env.example .env      # add OPENAI_API_KEY and SARVAM_API_KEY
-node server.js            # no npm install needed (Node 18+)
-open http://localhost:8787
-```
+## The problem
 
-**Offline mode:** open the GitHub Pages link, or `index.html`, with no keys. It uses a rule-based parser and the browser's built-in voice, so judges can try it anywhere.
+A small-town kirana shop takes payments three ways: UPI, cash and credit (*udhaar*). Paytm sees only the UPI part, and even there it sees only an amount, like "₹40 received". It does not know what was sold.
 
-Press **▶ Guided demo** to watch the whole story play out in the shop scene. You can also hold the mic and talk as the shopkeeper in any language.
+- The shopkeeper has **no billing machine**, so there is no record of items.
+- **Cash and credit are invisible**, so the shop looks smaller than it is when it asks for a loan.
+- **Credit is tracked in a notebook** and is collected by awkward follow-ups, or not at all.
+
+## The idea
+
+Munim is a voice feature for the **Paytm for Business app and the Paytm Soundbox**. The shopkeeper just talks, in Hindi, English or a mix.
+
+| The shopkeeper says | Munim does |
+|---|---|
+| "Do Maggi, ek Parle-G" | Books an order for ₹40 and waits. When a ₹40 UPI payment arrives within 2 minutes, it saves the payment **with the items**. |
+| "Teen chai, cash" | Saves a cash sale of ₹30. |
+| "Sharma ji ke khate mein 340 likh do" | Reads the amount back ("₹340 on Sharma ji's credit, right?") and saves only after a "haan". |
+| "Aaj kitna becha?" | Answers aloud: Paytm UPI, cash and credit for today, and the top item. |
+| *(nothing, the credit is unpaid)* | Day 7: SMS with a Paytm link. Day 15: an **AI agent calls** the customer, at most 2 calls, and stops if they say no. |
+
+**What Paytm gets:** every UPI payment becomes an itemised bill, cash and credit become visible, and credit gets collected through Paytm links. That is better data for loans, and more trust.
 
 ## How the AI works
 
-1. **Hear:** you hold the mic. The audio goes to Sarvam `saaras:v4` in `codemix` mode, which auto-detects the language and handles Hinglish.
-2. **Understand and act:** an OpenAI model gets the words and calls tools: `record_sale`, `record_credit` → `confirm_credit`, `record_repayment`, `set_price`, `query_book`. **The tools run in code (`munim.js`). The model never computes a number.** Every tool call is shown in the "AI trace" panel.
-3. **Answer:** the reply comes back in the same language and is spoken by Sarvam `bulbul:v4-flash`.
-4. **Match:** when a UPI payment arrives, code matches it to the order spoken in the last 2 minutes with the same amount. The payment becomes an itemised bill.
-5. **Collect:** on day 7 the customer gets an SMS with a Paytm link. On day 15 an AI agent calls them. The judge plays the customer by holding the mic and talking. The agent can `send_payment_link`, `record_promise`, `record_dispute`, `opt_out` or `end_call`. It never asks for a PIN or OTP and never threatens.
+```
+ hold mic ──▶ Sarvam saaras:v4 (speech → text, codemix, auto language)
+                     │
+                     ▼
+           fast path in code ──── clear phrase? ──▶ act + fixed reply (3–50 ms)
+                     │ no
+                     ▼
+           LLM with tools (sarvam-105b, or Azure OpenAI / OpenAI)
+           record_sale · record_credit → confirm_credit · record_repayment
+           set_price · query_book
+                     │  tools run in munim.js; the model never computes a number
+                     ▼
+           reply in the same language ──▶ Sarvam bulbul:v4-flash (text → speech)
+```
+
+1. **Hear.** The browser records while you hold the mic. Sarvam `saaras:v4` in `codemix` mode turns it into text and handles Hinglish.
+2. **Understand.** Clear phrases ("do Maggi ek Parle-G", "haan") are handled by a rule parser in code, which is fast and never wrong about numbers. Anything free-form goes to an LLM that must call a tool.
+3. **Act in code.** Every tool runs in [`munim.js`](munim.js). Prices come from the shop's catalog, totals are added in code, and the server rejects bad quantities, prices or amounts from the model. Each tool call shows up in the **AI trace** panel.
+4. **Match.** When a UPI payment arrives, code matches it to the spoken order with the same amount from the last 2 minutes.
+5. **Collect.** On day 15 an AI call agent talks to the customer. You play the customer by holding the mic. The agent has 5 tools: `send_payment_link`, `record_promise`, `record_dispute`, `opt_out` and `end_call`. It never asks for a PIN or OTP and never threatens.
 
 ## What is real and what is simulated
 
-| Real | Simulated | In production |
+| Real in this demo | Simulated | In production |
 |---|---|---|
-| Speech-to-text (Sarvam), the LLM brain with tools (OpenAI), text-to-speech (Sarvam) | The UPI payment (a button) | Paytm Soundbox / payment webhook |
-| The AI collection call conversation | The phone line (it runs in the browser) | LiveKit Agents + telephony (Exotel/Plivo) |
-| The book, UPI-to-item matching, the reminder schedule | SMS | DLT-registered SMS / WhatsApp with Paytm link |
+| Speech-to-text and text-to-speech (Sarvam) | The UPI payment (a button) | Paytm Soundbox / payment webhook |
+| The LLM brain with tool calling | The phone line (runs in the browser) | Telephony agent (e.g. LiveKit + Exotel/Plivo) |
+| The AI collection call conversation | SMS | DLT-registered SMS / WhatsApp with Paytm link |
+| The book, UPI-to-item matching, reminder schedule | Shop catalog (9 items) | Shop's own catalog, learnt from speech |
+
+## Run it
+
+**1. In the browser, no keys** — open **https://androidhassan.github.io/munim-demo/** and press **▶ Guided demo**. Offline mode uses the rule parser and the browser's own voice, so it works anywhere.
+
+**2. With real AI** — Node 18+ and a Sarvam key. No `npm install`.
+
+```bash
+git clone https://github.com/ANDROIDHASSAN/munim-demo && cd munim-demo
+cp .env.example .env        # add SARVAM_API_KEY (Azure OpenAI / OpenAI optional)
+node server.js              # http://localhost:8787
+```
+
+Open http://localhost:8787, press **▶ Guided demo**, or hold the mic and talk as the shopkeeper. Things to try:
+
+- "Do Maggi aur ek Parle-G" → then press the UPI button for ₹40
+- "Verma ji ko do doodh udhaar" → "haan"
+- "Aaj kitna becha?" · "Kisne paise dene hain?"
+- Press **Next day ›** until day 15, then take the AI call as the customer: "Friday ko de dunga"
+
+**3. Tests**
+
+```bash
+node test.js                # → all checks passed
+```
+
+## Safety and trust
+
+- **Code does the maths.** Totals, matching and reminders are deterministic. The model picks a tool; it never invents a price or a total.
+- **Read-back before credit.** Credit is saved only after the shopkeeper confirms.
+- **Respectful collection.** SMS on day 7, a call on day 15, at most 2 calls, opt-out honoured, no PIN/OTP requests, no threats. Disputes are recorded, not argued.
+- **Designed for RBI, NPCI and DPDP rules.** Reminders need consent, customers can opt out, and API keys stay on the server, never in the browser.
+- **Locked-down server.** It serves only the app's files, binds to localhost and caps request size.
 
 ## Files
 
-- `index.html`, `style.css`, `app.js`: the animated shop, 3D Soundbox, book and AI call
-- `server.js`: zero-dependency Node server for Sarvam STT/TTS and the OpenAI tool-calling brain and call agent
-- `munim.js`: the core logic that both the AI tools and offline mode use (book, UPI matching, reminder schedule, rule parser)
-- `test.js`: checks for the core logic. Run with `node test.js`.
+| File | What it does |
+|---|---|
+| [`index.html`](index.html), [`style.css`](style.css), [`app.js`](app.js) | Animated shop scene, 3D Soundbox, book, AI call screen, guided demo, offline fallback |
+| [`server.js`](server.js) | Zero-dependency Node server: Sarvam STT/TTS, the tool-calling brain and the call agent |
+| [`munim.js`](munim.js) | Core logic shared by the AI tools and offline mode: book, UPI matching, reminders, rule parser |
+| [`test.js`](test.js) | Checks for the core logic |
+| [`media/`](media) | Demo video and poster |
 
-*Prototype built for a hackathon. Not a Paytm product.*
+## Team Tatyavinchu
+
+Rujal · Hassan · Vaishnavi
+
+<sub>Hackathon prototype with made-up data. Not a Paytm product and not affiliated with Paytm.</sub>
