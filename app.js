@@ -113,12 +113,12 @@ function trace(kind, data) {
 }
 
 // ---------- what the shopkeeper says ----------
-async function handleText(text, { voice = false } = {}) {
+async function handleText(text, { voice = false, from = 'keeper' } = {}) {
   text = (text || '').trim();
   if (!text || busy) return;
   busy = true; setMic('busy');
   try {
-    await keeperSays(text, voice);
+    await (from === 'cust' ? custSays(text, voice) : keeperSays(text, voice));
     let reply;
     if (AI) {
       const r = await post('/api/brain', { text, lang: S.lang, book: S.book, history: S.hist });
@@ -336,11 +336,12 @@ async function guided() {
   S = fresh(); render();
   const step = async (cap, fn) => { if (!guidedRun) throw 0; caption(cap); await fn(); await sleep(700); };
   try {
-    await step('1 · Rush hour. Aunty just says what she sold.', () => handleText('Do Maggi aur ek Parle-G', { voice: true }));
+    const custOrder = async (t) => { await custWalk(700); await handleText(t, { voice: true, from: 'cust' }); };
+    await step('1 · A customer asks for what he wants. The shopkeeper types nothing. Munim listens at the counter.', () => custOrder('Bhaiya, do Maggi aur ek Parle-G dena'));
     await step('2 · The customer pays ₹40 on the Paytm QR. Munim matches the payment to the items.', () => upiPay(S.book.pending.length ? S.book.pending[0].total : 40, ''));
-    await step('3 · A cash sale, spoken. No typing, no notebook.', () => handleText('Teen chai, cash', { voice: true }));
-    await step('4 · Credit. Munim reads it back before saving.', () => handleText('Sharma ji ke khate mein 340 likh do', { voice: true }));
-    await step('4 · Credit. Munim reads it back before saving.', () => handleText('Haan, sahi hai', { voice: true }));
+    await step('3 · The next customer pays cash. Munim hears that too.', async () => { await handleText('Teen chai, cash', { voice: true, from: 'cust' }); await custWalk(1100); });
+    await step('4 · Sharma ji asks for credit. Munim writes it in the book and checks with the shopkeeper.', () => custOrder('Bhaiya, Sharma ji ke khate mein 340 likh do'));
+    await step('4 · The shopkeeper only says yes. Sharma ji\'s reminders are now set.', async () => { await handleText('Haan, sahi hai', { voice: true }); await custWalk(1100); });
     await step('5 · Evening. "How much did I sell today?"', () => handleText('Aaj kitna bika?', { voice: true }));
     await step('6 · A week later, Sharma ji gets an SMS with a Paytm link.', () => nextDay(7));
     await step('7 · Day 15, still unpaid. Munim\'s AI agent calls Sharma ji.', async () => {

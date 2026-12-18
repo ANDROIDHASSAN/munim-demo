@@ -44,4 +44,8 @@ assert.strictEqual(M.receiveUpi(b, 340, t0, 'Sharma ji').kind, 'cleared');
 assert.strictEqual(b.customers['Sharma ji'].owed, 0);
 assert.strictEqual(M.todaySummary(b).upi, 340); // paid today, via UPI
 for (let d = 1; d <= 30; d++) assert.deepStrictEqual(M.advanceDay(b), []); // no reminders once paid
+// customer speaks at the counter
+assert.strictEqual(M.parse('Bhaiya do Maggi aur ek Parle-G dena').total, 40);
+assert.deepStrictEqual(M.parse('Bhaiya Sharma ji ke khate mein 340 likh do'), { intent: 'credit', name: 'Sharma ji', amount: 340 });
+assert.strictEqual(M.parse('Sharma ji ke khate mein likh do').intent, 'unknown'); // "likh do" is not ₹2
 console.log('all checks passed');

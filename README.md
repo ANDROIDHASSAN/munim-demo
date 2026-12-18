@@ -24,14 +24,14 @@ A small-town kirana shop takes payments three ways: UPI, cash and credit (*udhaa
 
 ## The idea
 
-Munim is a voice feature for the **Paytm for Business app and the Paytm Soundbox**. The shopkeeper just talks, in Hindi, English or a mix.
+Munim is a voice feature for the **Paytm for Business app and the Paytm Soundbox**. The Soundbox already sits on the counter, so Munim listens to what is said there, in Hindi, English or a mix. **The shopkeeper does not have to dictate anything.** When a customer says "bhaiya, do Maggi dena", that is enough.
 
-| The shopkeeper says | Munim does |
+| Said at the counter | Munim does |
 |---|---|
-| "Do Maggi, ek Parle-G" | Books an order for ₹40 and waits. When a ₹40 UPI payment arrives within 2 minutes, it saves the payment **with the items**. |
-| "Teen chai, cash" | Saves a cash sale of ₹30. |
-| "Sharma ji ke khate mein 340 likh do" | Reads the amount back ("₹340 on Sharma ji's credit, right?") and saves only after a "haan". |
-| "Aaj kitna becha?" | Answers aloud: Paytm UPI, cash and credit for today, and the top item. |
+| Customer: "Bhaiya, do Maggi, ek Parle-G dena" | Books an order for ₹40 and waits. When a ₹40 UPI payment arrives within 2 minutes, it saves the payment **with the items**. |
+| Customer: "Teen chai, cash" | Saves a cash sale of ₹30. |
+| Customer: "Bhaiya, Sharma ji ke khate mein 340 likh do" | Writes it in the credit book, asks the shopkeeper "₹340 on Sharma ji, right?" and saves only after a "haan". From then on, reminders run on their own. |
+| Shopkeeper: "Aaj kitna becha?" | Answers aloud: Paytm UPI, cash and credit for today, and the top item. |
 | *(nothing, the credit is unpaid)* | Day 7: SMS with a Paytm link. Day 15: an **AI agent calls** the customer, at most 2 calls, and stops if they say no. |
 
 **What Paytm gets:** every UPI payment becomes an itemised bill, cash and credit become visible, and credit gets collected through Paytm links. That is better data for loans, and more trust.
@@ -53,7 +53,7 @@ Munim is a voice feature for the **Paytm for Business app and the Paytm Soundbox
            reply in the same language ──▶ Sarvam bulbul:v4-flash (text → speech)
 ```
 
-1. **Hear.** The browser records while you hold the mic. Sarvam `saaras:v4` in `codemix` mode turns it into text and handles Hinglish.
+1. **Hear.** In production the Soundbox listens at the counter. In this demo you hold the mic and speak as the customer or the shopkeeper. Sarvam `saaras:v4` in `codemix` mode turns it into text and handles Hinglish.
 2. **Understand.** Clear phrases ("do Maggi ek Parle-G", "haan") are handled by a rule parser in code, which is fast and never wrong about numbers. Anything free-form goes to an LLM that must call a tool.
 3. **Act in code.** Every tool runs in [`munim.js`](munim.js). Prices come from the shop's catalog, totals are added in code, and the server rejects bad quantities, prices or amounts from the model. Each tool call shows up in the **AI trace** panel.
 4. **Match.** When a UPI payment arrives, code matches it to the spoken order with the same amount from the last 2 minutes.
@@ -82,7 +82,7 @@ node server.js              # http://localhost:8787
 
 Open http://localhost:8787, press **▶ Guided demo**, or hold the mic and talk as the shopkeeper. Things to try:
 
-- "Do Maggi aur ek Parle-G" → then press the UPI button for ₹40
+- "Bhaiya, do Maggi aur ek Parle-G dena" → then press the UPI button for ₹40
 - "Verma ji ko do doodh udhaar" → "haan"
 - "Aaj kitna becha?" · "Kisne paise dene hain?"
 - Press **Next day ›** until day 15, then take the AI call as the customer: "Friday ko de dunga"
@@ -96,6 +96,7 @@ node test.js                # → all checks passed
 ## Safety and trust
 
 - **Code does the maths.** Totals, matching and reminders are deterministic. The model picks a tool; it never invents a price or a total.
+- **Privacy at the counter.** Only shop talk (items, amounts, credit) is turned into the book. No audio is stored, and a light on the Soundbox shows when Munim is listening.
 - **Read-back before credit.** Credit is saved only after the shopkeeper confirms.
 - **Respectful collection.** SMS on day 7, a call on day 15, at most 2 calls, opt-out honoured, no PIN/OTP requests, no threats. Disputes are recorded, not argued.
 - **Designed for RBI, NPCI and DPDP rules.** Reminders need consent, customers can opt out, and API keys stay on the server, never in the browser.

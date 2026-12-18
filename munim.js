@@ -50,7 +50,8 @@ function firstNumber(tokens) {
   for (const w of tokens) {
     if (/^\d+$/.test(w)) return Number(w);
   }
-  for (const w of tokens) if (NUM_WORDS[w] !== undefined) return NUM_WORDS[w];
+  // "likh do" / "de do": a 'do' right after a verb is the verb ending, not the number 2.
+  for (let i = 0; i < tokens.length; i++) if (NUM_WORDS[tokens[i]] !== undefined && !(['do', 'दो'].includes(tokens[i]) && ['likh', 'लिख', 'de', 'दे', 'kar', 'कर'].includes(tokens[i - 1]))) return NUM_WORDS[tokens[i]];
   return null;
 }
 
@@ -58,7 +59,7 @@ function nameBefore(tokens) {
   const out = [];
   for (const w of tokens) {
     if (/^\d+$/.test(w) || NUM_WORDS[w] !== undefined || w.startsWith('§')) break;
-    if (RE.credit.test(w) || RE.repay.test(w) || ['on', 'ne', 'ने', 'ka', 'का', 'ke', 'के', 'has', 'have', 'mein', 'me', 'में', 'likh', 'लिख', 'do', 'दो', 'diya', 'add'].includes(w)) continue;
+    if (RE.credit.test(w) || RE.repay.test(w) || ['on', 'ne', 'ने', 'ka', 'का', 'ke', 'के', 'has', 'have', 'mein', 'me', 'में', 'likh', 'लिख', 'do', 'दो', 'diya', 'add', 'bhaiya', 'bhaiyya', 'bhai', 'भैया', 'भाई'].includes(w)) continue;
     out.push(w);
   }
   const ji = out.length > 1 && (out[out.length - 1] === 'ji' || out[out.length - 1] === 'जी');
