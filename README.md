@@ -4,7 +4,7 @@
 
 **Speak the sale. Paytm matches the payment. Every payment now shows what was bought.**
 
-[▶ Watch the 72-second video](media/munim-demo-video.mp4) · [Try the live demo](https://androidhassan.github.io/munim-demo/) · [Run it with real AI](#run-it)
+[▶ Watch the 75-second video](media/munim-demo-video.mp4) · [Try the live demo](https://androidhassan.github.io/munim-demo/) · [Run it with real AI](#run-it)
 
 <a href="media/munim-demo-video.mp4"><img src="media/poster.jpg" alt="Munim demo video: a shopkeeper says two Maggi, one Parle-G and the UPI payment becomes an itemised bill" width="760"></a>
 
