@@ -195,7 +195,13 @@ async function callTurn(body) {
 
 // ---- http ----
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.md': 'text/plain; charset=utf-8' };
-const readBody = req => new Promise((res, rej) => { const c = []; req.on('data', d => c.push(d)); req.on('end', () => res(Buffer.concat(c))); req.on('error', rej); });
+const MAX_BODY = 5 * 1024 * 1024; // 5 MB: about 2 minutes of 16 kHz audio
+const readBody = req => new Promise((res, rej) => {
+  const c = []; let n = 0;
+  req.on('data', d => { n += d.length; if (n > MAX_BODY) { rej(new Error('body too large')); req.destroy(); } else c.push(d); });
+  req.on('end', () => res(Buffer.concat(c))); req.on('error', rej);
+});
+const PUBLIC = new Set(['/index.html', '/app.js', '/munim.js', '/style.css', '/README.md']);
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
 http.createServer(async (req, res) => {
@@ -206,14 +212,13 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/tts') { const b = JSON.parse(await readBody(req)); return send(res, 200, { audio: await tts(b.text, b.lang) }); }
     if (req.method === 'POST' && url.pathname === '/api/brain') return send(res, 200, await brain(JSON.parse(await readBody(req))));
     if (req.method === 'POST' && url.pathname === '/api/call') return send(res, 200, await callTurn(JSON.parse(await readBody(req))));
-    // static files, only from this folder, never .env
-    const rel = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-    const file = path.join(__dirname, path.normalize(rel));
-    if (!file.startsWith(__dirname + path.sep) || path.basename(file).startsWith('.') || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    // static files: only the app's own files, never .env or .git
+    const rel = url.pathname === '/' ? '/index.html' : url.pathname;
+    if (!PUBLIC.has(rel)) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(rel)] || 'application/octet-stream' });
+    fs.createReadStream(path.join(__dirname, rel)).pipe(res);
   } catch (e) {
     console.error(e.message);
     send(res, 500, { error: e.message });
   }
-}).listen(PORT, () => console.log(`Munim on http://localhost:${PORT}  AI: ${ENV.OPENAI_API_KEY && ENV.SARVAM_API_KEY ? 'on (' + MODEL + ')' : 'off, add keys to .env'}`));
+}).listen(PORT, ENV.HOST || '127.0.0.1', () => console.log(`Munim on http://localhost:${PORT}  AI: ${ENV.OPENAI_API_KEY && ENV.SARVAM_API_KEY ? 'on (' + MODEL + ')' : 'off, add keys to .env'}`));
